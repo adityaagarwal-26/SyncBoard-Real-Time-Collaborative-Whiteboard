@@ -1,0 +1,28 @@
+services:
+  server:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - whiteboard_data:/app/server/data
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - DB_PATH=/app/server/data/whiteboard.db
+      - CLIENT_ORIGIN=http://localhost:5173
+    command: sh -c "npm install && npm run build --workspace=shared && npm run start --workspace=server"
+
+  client:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+    command: sh -c "npm run dev --workspace=client -- --host 0.0.0.0"
+
+volumes:
+  whiteboard_data:
